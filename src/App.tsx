@@ -1,4 +1,7 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { CartProvider } from './contexts/CartContext';
 import Topbar from './components/Topbar';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -18,30 +21,28 @@ import ResumeBuilder from './components/ResumeBuilder';
 import SkillTracker from './components/SkillTracker';
 import ChatBot from './components/ChatBot';
 import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import CoursesPage from './pages/CoursesPage';
+import DashboardPage from './pages/DashboardPage';
+import CheckoutPage from './components/checkout/CheckoutPage';
 
 function App() {
   return (
-    <div className="min-h-screen">
-      <Topbar />
-      <Header />
-      <Hero />
-      <CareerFinder />
-      <TrustedBy />
-      <CourseCategories />
-      <TrendingCourses />
-      <ProfessionalCertificates />
-      <InstructorSpotlight />
-      <Testimonials />
-      <SkillTracker />
-      <ResumeBuilder />
-      <MobileAppPromo />
-      <BlogSection />
-      <NewsletterSignup />
-      <PricingPlans />
-      <SupportCenter />
-      <Footer />
-      <ChatBot />
-    </div>
+    <AuthProvider>
+      <CartProvider>
+        <Router>
+          <div className="min-h-screen">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/checkout" element={<CheckoutPage onBack={() => window.history.back()} onComplete={() => window.location.href = '/dashboard'} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </Router>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
 import { Search, ShoppingCart, Bell, User, Globe, ChevronDown, Menu, BookOpen, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { useCart } from '../contexts/CartContext';
+import LoginModal from './auth/LoginModal';
+import SignupModal from './auth/SignupModal';
+import CartSidebar from './cart/CartSidebar';
 
 export default function Header() {
+  const { user, logout } = useAuth();
+  const { itemCount } = useCart();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showSignup, setShowSignup] = useState(false);
+  const [showCart, setShowCart] = useState(false);
 
   const categories = [
     { name: 'Development', subcategories: ['Web Development', 'Mobile Apps', 'Programming Languages', 'Game Development'] },
@@ -26,12 +39,12 @@ export default function Header() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center space-x-8">
-            <div className="flex items-center space-x-2">
+            <Link to="/" className="flex items-center space-x-2">
               <div className="bg-gradient-to-r from-blue-500 to-teal-500 p-2 rounded-lg">
                 <BookOpen className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold text-gray-800">LearnHub</span>
-            </div>
+            </Link>
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-6">
@@ -149,9 +162,16 @@ export default function Header() {
             </div>
 
             <div className="flex items-center space-x-3">
-              <button className="relative text-gray-700 hover:text-blue-600 transition-colors">
+              <button 
+                onClick={() => setShowCart(true)}
+                className="relative text-gray-700 hover:text-blue-600 transition-colors"
+              >
                 <ShoppingCart size={20} />
-                <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">2</span>
+                {itemCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                    {itemCount}
+                  </span>
+                )}
               </button>
               
               <button className="relative text-gray-700 hover:text-blue-600 transition-colors">
@@ -159,14 +179,52 @@ export default function Header() {
                 <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
               </button>
 
-              <div className="hidden md:flex items-center space-x-2">
-                <button className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors">
-                  Log in
-                </button>
-                <button className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-medium transition-colors">
-                  Sign up
-                </button>
-              </div>
+              {user ? (
+                <div className="hidden md:flex items-center space-x-2 relative">
+                  <button
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition-colors"
+                  >
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                    <span className="font-medium">{user.name}</span>
+                    <ChevronDown size={16} />
+                  </button>
+                  
+                  {showUserMenu && (
+                    <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
+                      <Link to="/dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50">My Learning</Link>
+                      <Link to="/dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50">Profile</Link>
+                      <Link to="/dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-50">Settings</Link>
+                      <hr className="my-2" />
+                      <button
+                        onClick={logout}
+                        className="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="hidden md:flex items-center space-x-2">
+                  <button 
+                    onClick={() => setShowLogin(true)}
+                    className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors"
+                  >
+                    Log in
+                  </button>
+                  <button 
+                    onClick={() => setShowSignup(true)}
+                    className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-medium transition-colors"
+                  >
+                    Sign up
+                  </button>
+                </div>
+              )}
 
               <button className="md:hidden text-gray-700" onClick={() => setIsMenuOpen(!isMenuOpen)}>
                 <Menu size={24} />
@@ -199,17 +257,71 @@ export default function Header() {
                 <a href="#" className="block py-2 text-gray-700 hover:text-blue-600">Teach on LearnHub</a>
               </div>
               <div className="flex space-x-2 pt-4 border-t border-gray-200">
-                <button className="flex-1 py-2 text-blue-600 border border-blue-600 rounded-lg font-medium">
-                  Log in
-                </button>
-                <button className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium">
-                  Sign up
-                </button>
+                {user ? (
+                  <div className="w-full space-y-2">
+                    <div className="flex items-center space-x-2 px-2 py-2">
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                      <span className="font-medium text-gray-800">{user.name}</span>
+                    </div>
+                    <button
+                      onClick={logout}
+                      className="w-full py-2 text-red-600 border border-red-600 rounded-lg font-medium"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button 
+                      onClick={() => setShowLogin(true)}
+                      className="flex-1 py-2 text-blue-600 border border-blue-600 rounded-lg font-medium"
+                    >
+                      Log in
+                    </button>
+                    <button 
+                      onClick={() => setShowSignup(true)}
+                      className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-medium"
+                    >
+                      Sign up
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
         )}
       </div>
+      
+      <CartSidebar
+        isOpen={showCart}
+        onClose={() => setShowCart(false)}
+        onCheckout={() => {
+          setShowCart(false);
+          navigate('/checkout');
+        }}
+      />
+      
+      <LoginModal
+        isOpen={showLogin}
+        onClose={() => setShowLogin(false)}
+        onSwitchToSignup={() => {
+          setShowLogin(false);
+          setShowSignup(true);
+        }}
+      />
+      
+      <SignupModal
+        isOpen={showSignup}
+        onClose={() => setShowSignup(false)}
+        onSwitchToLogin={() => {
+          setShowSignup(false);
+          setShowLogin(true);
+        }}
+      />
     </header>
   );
 }
